@@ -66,7 +66,7 @@ async function onSubmit() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        username: email.value,
+        email: email.value,
         password: password.value,
       }),
     });

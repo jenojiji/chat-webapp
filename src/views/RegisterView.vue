@@ -24,7 +24,8 @@ async function onSubmit() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        username: email.value,
+        fullname: fullname.value,
+        email: email.value,
         password: password.value,
       }),
     });
@@ -34,7 +35,7 @@ async function onSubmit() {
     }
 
     message.value = 'Account created! Redirecting to login...';
-    setTimeout(() => router.push('/'), 1500);
+    setTimeout(() => router.push('/chat'), 1500);
   } catch (err) {
     message.value = 'Registration failed: ' + err.message;
   }
