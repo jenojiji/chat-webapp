@@ -44,19 +44,21 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { store } from '../store'; // Import our simple store
+import { useMainStore } from '@/stores/mainStore';
 
 const email = ref('');
 const password = ref('');
 const message = ref('');
 const router = useRouter();
 
+const mainStore = useMainStore()
+
 // URL of your Go backend's login endpoint
 const API_URL = 'http://localhost:9669';
 
 async function onSubmit() {
-  console.log(email.value,password.value);
-  
+  console.log(email.value, password.value);
+
   if (!email.value || !password.value) {
     message.value = 'Please enter credentials';
     return;
@@ -75,11 +77,13 @@ async function onSubmit() {
       throw new Error(await response.text());
     }
 
-    const userData = await response.json();
+    const user = await response.json();
 
-    // Save user data to our global store
-    store.user.id = userData.id;
-    store.user.username = userData.username;
+    //store global data in pinia
+    mainStore.user.id = user.id
+    mainStore.user.email = user.email
+    mainStore.user.fullname = user.fullname
+
 
     // Redirect to the chat page
     router.push('/chat');
@@ -171,8 +175,6 @@ p.lead {
   margin: 0;
   color: var(--muted-foreground);
 }
-
-.form {}
 
 .form-item {
   margin-bottom: 18px;
