@@ -1,11 +1,11 @@
 <template>
-    <main class="chat-area">
+    <main class="chat-area" v-if="user">
         <!-- Header -->
         <header class="chat-header">
             <div class="user-info">
                 <div class="avatar">{{ user.avatar }}</div>
                 <div>
-                    <div class="name">{{ user.name }}</div>
+                    <div class="name">{{ user.fullname }}</div>
                     <div class="status">{{ user.online ? "Online" : "Offline" }}</div>
                 </div>
             </div>
@@ -36,6 +36,9 @@
             </button>
         </footer>
     </main>
+    <div class="sub-section" v-else>
+        <p>Please select a conversation</p>
+    </div>
 </template>
 
 <script setup>
@@ -90,10 +93,9 @@ nextTick(scrollToBottom);
 </script>
 
 <style scoped>
-
 .chat-area {
     width: 70%;
-    height: 100vb   ;
+    height: 100vb;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -209,7 +211,7 @@ nextTick(scrollToBottom);
 .input-area textarea {
     flex: 1;
     resize: none;
-    padding: 10px 12px ;
+    padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
     outline: none;
@@ -231,5 +233,18 @@ nextTick(scrollToBottom);
     align-items: center;
     justify-content: center;
     font-size: 18px;
+}
+
+.sub-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.sub-section p{
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    text-align: center;
+    margin-left: 15rem;
 }
 </style>

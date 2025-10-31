@@ -80,9 +80,17 @@ async function onSubmit() {
     const user = await response.json();
 
     //store global data in pinia
-    mainStore.user.id = user.id
-    mainStore.user.email = user.email
-    mainStore.user.fullname = user.fullname
+    // mainStore.user.id = user.id
+    // mainStore.user.email = user.email
+    // mainStore.user.fullname = user.fullname
+
+    mainStore.$patch({
+      user: {
+        id: user.id,
+        email: user.email,
+        fullname: user.fullname
+      }
+    })
 
 
     // Redirect to the chat page

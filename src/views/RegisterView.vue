@@ -173,8 +173,6 @@ p.lead {
   color: var(--muted-foreground);
 }
 
-.form {}
-
 .form-item {
   margin-bottom: 18px;
 }

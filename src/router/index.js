@@ -6,6 +6,7 @@ import { useMainStore } from '@/stores/mainStore'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    { path: '/', redirect: '/signin' },
     {
       path: '/signin',
       name: 'login',
@@ -21,7 +22,8 @@ const router = createRouter({
       name: 'chat',
       component: ChatView,
       beforeEnter: (to, from, next) => {
-        if (!useMainStore().user) {
+        const store = useMainStore()
+        if (!store.user.id) {
           next({ name: 'login' })
         } else {
           next()
@@ -29,6 +31,14 @@ const router = createRouter({
       },
     },
   ],
+})
+
+router.beforeEach((to, from, next) => {
+  const store = useMainStore()
+  if ((to.path === '/signin' || to.path === '/signup') && store.user.id) {
+    return next('/chat')
+  }
+  next()
 })
 
 export default router

@@ -1,7 +1,10 @@
 <template>
     <aside class="sidebar">
         <div class="sidebar-header">
-            <h2>Messages</h2>
+            <div class="sidebar-header-meta">
+                <h2>Messages</h2>
+                <ThreeDotDropdown @select="handleSelection" />
+            </div>
             <div class="search">
                 <input v-model="search" placeholder="Search conversations..." />
             </div>
@@ -18,7 +21,7 @@
 
                 <div class="user-main">
                     <div class="user-top">
-                        <div class="name">{{ u.name }}</div>
+                        <div class="name">{{ u.fullname }}</div>
                         <div class="time">{{ u.timestamp }}</div>
                     </div>
                     <div class="last">{{ u.lastMessage }}</div>
@@ -32,11 +35,15 @@
 
 <script setup>
 import { computed, ref } from "vue";
+import ThreeDotDropdown from "./ThreeDotDropdown.vue";
+import { useMainStore } from "@/stores/mainStore";
 const props = defineProps({
     users: { type: Array, required: true },
     selectedUser: { type: Object, required: false },
 });
 const emit = defineEmits(["select-user"]);
+
+const store = useMainStore()
 
 const search = ref("");
 const filteredUsers = computed(() => {
@@ -48,10 +55,22 @@ const filteredUsers = computed(() => {
             (u.lastMessage && u.lastMessage.toLowerCase().includes(q))
     );
 });
+
+function handleSelection(action) {
+    console.log(action);
+    
+    switch (action) {
+        case 'Logout':
+            console.log("logging out");
+            store.logout()
+            break;
+        default:
+            break;
+    }
+}
 </script>
 
 <style scoped>
-
 .sidebar {
     width: 30%;
     height: 100vh;
@@ -67,18 +86,29 @@ const filteredUsers = computed(() => {
 }
 
 .sidebar-header h2 {
-    margin: 0 0 8px 0;
+    margin: 0 0 0 0;
     font-size: 18px;
     color: var(--text);
 }
 
 .search input {
-    width: 100%;
+    width: 97%;
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
     outline: none;
     background: #fafbfd;
+}
+
+.sidebar-header-meta {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.three-dot {
+    cursor: pointer;
 }
 
 .user-list {
@@ -183,5 +213,9 @@ const filteredUsers = computed(() => {
     color: white;
     font-weight: 600;
     padding: 0 6px;
+}
+
+.logout {
+    margin-bottom: 0;
 }
 </style>
