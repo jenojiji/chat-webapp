@@ -19,10 +19,10 @@
 
         <!-- Messages -->
         <section class="messages" ref="messagesWrap">
-            <div v-for="m in messages" :key="m.id" :class="['message-row', m.sent ? 'sent' : 'received']">
+            <div v-for="m in messages" :key="m.id" :class="['message-row', isMessageSent(m) ? 'sent' : 'received']">
                 <div class="message-bubble">
-                    <div class="message-text">{{ m.text }}</div>
-                    <div class="message-time">{{ m.timestamp }}</div>
+                    <div class="message-text">{{ m.Content }}</div>
+                    <div class="message-time">{{ formatTime(m.CreatedAt) }}</div>
                 </div>
             </div>
         </section>
@@ -43,12 +43,13 @@
 
 <script setup>
 import { ref, watch, nextTick } from "vue";
+import { useMainStore } from "@/stores/mainStore";
 const props = defineProps({
     user: { type: Object, required: true },
     messages: { type: Array, required: true },
 });
 const emit = defineEmits(["send-message"]);
-
+const store = useMainStore()
 const draft = ref("");
 const inputEl = ref(null);
 const messagesWrap = ref(null);
@@ -90,6 +91,17 @@ watch(
 
 // scroll on mount
 nextTick(scrollToBottom);
+
+function isMessageSent(message) {
+    return message.SenderID.toString() === store.user.id.toString()
+}
+
+function formatTime(timestamp) {
+  return new Date(timestamp).toLocaleTimeString([], { 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+}
 </script>
 
 <style scoped>
@@ -240,7 +252,8 @@ nextTick(scrollToBottom);
     flex-direction: column;
     justify-content: center;
 }
-.sub-section p{
+
+.sub-section p {
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 400;
     font-size: 18px;
