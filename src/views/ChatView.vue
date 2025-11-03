@@ -34,11 +34,10 @@ onMounted(() => {
   setOnMessage((data) => {
     if (data) {
       console.log('Private message from', data.sender_id, data.content)
-      store.addMessage(data.sender_id, {
-        id: Date.now().toString(),
-        text: data.content,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        sent: false
+      store.addMessage(data.recipient_id, {
+        content: data.content,
+        senderId: data.sender_id,
+        recipientId: data.recipient_id
       })
     }
   })
@@ -65,15 +64,14 @@ async function fetchMessageHistory(selectedUserId) {
   console.log("selectuserid:", selectedUserId);
 
   try {
-    const response = await fetch(`${API_URL}/messages?user_id=${selectedUserId}`)
+    const response = await fetch(`${API_URL}/messages?sender_id=${store.user.id}&receiver_id=${selectedUserId}`)
     if (!response.ok) {
       console.log("fetching message history failed");
     }
 
-    const messages = await response.json()
-    console.log(messages);
-
-    store.messages[selectedUserId] = messages
+    const messagesData = await response.json()
+    console.log(messagesData);
+    store.messages[selectedUserId] = messagesData
 
   } catch (err) {
     console.log(err);
@@ -85,8 +83,8 @@ function sendPrivate(recipientId, text) {
 
   const payload = {
     type: 'private',
-    sender_id: store.user.id,
-    recipient_id: recipientId,
+    sender_id: store.user.id.toString(),
+    recipient_id: recipientId.toString(),
     content: text
   };
 
@@ -94,10 +92,10 @@ function sendPrivate(recipientId, text) {
 
 
   store.addMessage(recipientId, {
-    id: Date.now().toString(),
-    text: text,
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    sent: true
+    Content: text,
+    SenderID: store.user.id.toString(),
+    RecipientID: recipientId.toString(),
+    CreatedAt: new Date().toISOString()
   });
 
   send(payload)
@@ -171,24 +169,6 @@ const messages = computed(() => {
 })
 
 function handleSendMessage(text) {
-  const id = Date.now().toString();
-  const now = new Date();
-  const hours = now.getHours();
-  const minutes = now.getMinutes().toString().padStart(2, "0");
-  const displayTime = `${((hours + 11) % 12) + 1}:${minutes} ${hours >= 12 ? "PM" : "AM"}`;
-
-  messages.value.push({
-    id,
-    text,
-    timestamp: displayTime,
-    sent: true,
-  });
-
-  // Optionally update selected user's last message / timestamp / unread
-  selectedUser.value.lastMessage = text;
-  selectedUser.value.timestamp = "Just now";
-  selectedUser.value.unread = 0;
-
   sendPrivate(selectedUser.value.id, text)
 }
 </script>
