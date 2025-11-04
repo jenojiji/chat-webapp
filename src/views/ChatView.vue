@@ -32,12 +32,17 @@ onMounted(() => {
   connect(store.user.id)
 
   setOnMessage((data) => {
+    console.log("setonmessage");
+
     if (data) {
-      console.log('Private message from', data.sender_id, data.content)
-      store.addMessage(data.recipient_id, {
-        content: data.content,
-        senderId: data.sender_id,
-        recipientId: data.recipient_id
+      // data should contain sender_id, recipient_id, content
+      // let store normalize shape and add message under the sender (so conversation shows)
+      store.addMessage(data.sender_id ?? data.senderId ?? data.SenderID, {
+        ID: data.id ?? data.ID,
+        content: data.content ?? data.Content,
+        sender_id: data.sender_id ?? data.senderId ?? data.SenderID,
+        recipient_id: data.recipient_id ?? data.recipientId ?? data.RecipientID,
+        CreatedAt: data.CreatedAt ?? data.createdAt
       })
     }
   })
@@ -71,7 +76,8 @@ async function fetchMessageHistory(selectedUserId) {
 
     const messagesData = await response.json()
     console.log(messagesData);
-    store.messages[selectedUserId] = messagesData
+    // use store action so change is reactive everywhere
+    store.setMessagesForUser(selectedUserId, messagesData)
 
   } catch (err) {
     console.log(err);
@@ -90,13 +96,17 @@ function sendPrivate(recipientId, text) {
 
   console.log(payload);
 
-
+  // add message locally (store will normalize). Use same key type as history (string)
   store.addMessage(recipientId, {
-    Content: text,
-    SenderID: store.user.id.toString(),
-    RecipientID: recipientId.toString(),
+    content: text,
+    sender_id: store.user.id,
+    recipient_id: recipientId,
     CreatedAt: new Date().toISOString()
   });
+
+  console.log("****************");
+  console.log(store.messages[recipientId]);
+  console.log("****************");
 
   send(payload)
 }
@@ -164,7 +174,9 @@ function selectUser(user) {
 }
 
 const messages = computed(() => {
+  console.log("computed");
   const id = selectedUser.value?.id
+  console.log(id);
   return id ? (store.messages[id] || []) : []
 })
 
